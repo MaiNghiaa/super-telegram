@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Note list — Homelab / Deploy</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --card: #fffdf9;
+      --line: #e7e0d5;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --done: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d9f99d55, transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #99f6e455, transparent),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      font-size: 1.65rem;
+      margin: 0 0 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0;
+      font-size: 0.98rem;
+    }
+    .progress {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .bar {
+      flex: 1;
+      height: 0.45rem;
+      background: var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.1rem 0.85rem;
+      margin: 0.9rem 0;
+    }
+    section h2 {
+      margin: 0 0 0.65rem;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    label.item {
+      display: grid;
+      grid-template-columns: 1.2rem 1fr;
+      gap: 0.65rem;
+      align-items: start;
+      padding: 0.45rem 0.2rem;
+      border-top: 1px dashed var(--line);
+      cursor: pointer;
+    }
+    label.item:first-of-type { border-top: 0; }
+    label.item input {
+      margin-top: 0.3rem;
+      accent-color: var(--accent);
+    }
+    label.item.checked span { color: var(--done); text-decoration: line-through; opacity: 0.85; }
+    code, pre {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.86rem;
+    }
+    code {
+      background: var(--accent-soft);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    pre {
+      background: #1c1917;
+      color: #fafaf9;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 0.5rem 0 0.2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 0.4rem 0;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0ebe3; }
+    ol { margin: 0.3rem 0 0.2rem 1.1rem; padding: 0; }
+    ol li { margin: 0.35rem 0; }
+    footer {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.85rem;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Note list — Homelab / Deploy</h1>
+      <p class="sub">Ôn luyện các kỹ thuật đã setup trên server nhà. Tick khi giải thích / làm lại được.</p>
+      <div class="progress">
+        <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+        <span id="count">0/0</span>
+      </div>
+      <div class="actions">
+        <button type="button" id="reset">Reset checklist</button>
+      </div>
+    </header>
+
+    <section>
+      <h2>A. Kiến trúc</h2>
+      <label class="item"><input type="checkbox" /><span>Internet chỉ vào qua vài cổng: <code>80</code>, <code>443</code>, <code>2222</code> (+ <code>3478</code> nếu cần Talk)</span></label>
+      <label class="item"><input type="checkbox" /><span>Nginx là cửa HTTP(S); app Docker chỉ listen <code>127.0.0.1:PORT</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Nhiều domain, 1 IP — phân bằng <code>server_name</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Map: <code>datvietthanh.space</code>→11000, <code>vsensmedical.com</code>→7000, <code>web.marutek.space</code>→7100</span></label>
+      <label class="item"><input type="checkbox" /><span>Không public Redis / Postgres / app port trực tiếp</span></label>
+    </section>
+
+    <section>
+      <h2>B. Docker &amp; port</h2>
+      <label class="item"><input type="checkbox" /><span>Phân biệt <code>0.0.0.0:PORT</code> (dễ lộ) vs <code>127.0.0.1:PORT</code> (chỉ local)</span></label>
+      <label class="item"><input type="checkbox" /><span>Viết được bind localhost trong compose</span></label>
+<pre>ports:
+  - "127.0.0.1:7100:3000"</pre>
+      <label class="item"><input type="checkbox" /><span>Container nói chuyện qua Docker network (<code>DB_HOST=pgsql</code>), không cần publish DB</span></label>
+      <label class="item"><input type="checkbox" /><span>Kiểm tra bằng <code>ss -tln</code> và scan public IP</span></label>
+      <label class="item"><input type="checkbox" /><span>Next.js: <code>output: "standalone"</code> + multi-stage Dockerfile + <code>docker compose up -d --build</code></span></label>
+    </section>
+
+    <section>
+      <h2>C. Nginx reverse proxy</h2>
+      <label class="item"><input type="checkbox" /><span>Site trong <code>sites-available</code> + symlink <code>sites-enabled</code></span></label>
+      <label class="item"><input type="checkbox" /><span><code>proxy_pass http://127.0.0.1:PORT</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Header: <code>Host</code>, <code>X-Forwarded-Proto</code>, <code>X-Real-IP</code>, <code>X-Forwarded-For</code>, WebSocket</span></label>
+      <label class="item"><input type="checkbox" /><span><code>nginx -t</code> rồi reload — không đoán mò</span></label>
+      <label class="item"><input type="checkbox" /><span>Không đụng config Nextcloud khi thêm site mới</span></label>
+    </section>
+
+    <section>
+      <h2>D. DNS (Cloudflare)</h2>
+      <label class="item"><input type="checkbox" /><span>NS là Cloudflare → sửa DNS ở Cloudflare, không phải Hostinger</span></label>
+      <label class="item"><input type="checkbox" /><span>“Máy chủ tên miền con” ≠ subdomain web</span></label>
+      <label class="item"><input type="checkbox" /><span>A record: Name <code>web</code> → <code>222.252.2.160</code>, Proxy DNS only lúc đầu</span></label>
+      <label class="item"><input type="checkbox" /><span>Subdomain IP khác domain gốc không làm hỏng site gốc</span></label>
+      <label class="item"><input type="checkbox" /><span>Check: <code>getent hosts web.marutek.space</code></span></label>
+    </section>
+
+    <section>
+      <h2>E. HTTPS (Certbot)</h2>
+      <label class="item"><input type="checkbox" /><span><code>sudo certbot --nginx -d web.marutek.space --redirect</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Cert nằm <code>/etc/letsencrypt/live/&lt;domain&gt;/</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Auto-renew; dry-run: <code>sudo certbot renew --dry-run</code></span></label>
+    </section>
+
+    <section>
+      <h2>F. User <code>deploy</code> &amp; quyền</h2>
+      <label class="item"><input type="checkbox" /><span>SSH key + port <code>2222</code></span></label>
+      <label class="item"><input type="checkbox" /><span><code>deploy</code> trong group <code>docker</code></span></label>
+      <label class="item"><input type="checkbox" /><span>Repo <code>deploy:deploy</code> + <code>safe.directory</code> nếu cần</span></label>
+      <label class="item"><input type="checkbox" /><span>ACL xuyên path (<code>setfacl</code>)</span></label>
+      <label class="item"><input type="checkbox" /><span>sudoers NOPASSWD <strong>chỉ</strong> script deploy — <code>visudo -cf</code></span></label>
+    </section>
+
+    <section>
+      <h2>G. Lệnh deploy ngắn</h2>
+      <label class="item"><input type="checkbox" /><span><code>/usr/local/bin/deploy</code> map app → path + branch</span></label>
+      <label class="item"><input type="checkbox" /><span><code>cla-web</code> → branch <strong>beta</strong>; <code>web-vsen</code> → <strong>main</strong></span></label>
+      <label class="item"><input type="checkbox" /><span>Flow: fetch → checkout → pull --ff-only → deploy.sh (build + smoke curl)</span></label>
+      <label class="item"><input type="checkbox" /><span>Git pull bằng owner, không pull bằng root</span></label>
+<pre>ssh -p 2222 deploy@222.252.2.160 "deploy cla-web"
+ssh -p 2222 deploy@222.252.2.160 "deploy web-vsen"</pre>
+    </section>
+
+    <section>
+      <h2>H. Checklist thêm 1 web mới</h2>
+      <ol>
+        <li><label class="item"><input type="checkbox" /><span>Docker bind <code>127.0.0.1:PORT</code></span></label></li>
+        <li><label class="item"><input type="checkbox" /><span>Cloudflare A record → IP server</span></label></li>
+        <li><label class="item"><input type="checkbox" /><span>Nginx <code>server_name</code> + proxy</span></label></li>
+        <li><label class="item"><input type="checkbox" /><span>Certbot SSL</span></label></li>
+        <li><label class="item"><input type="checkbox" /><span>(Optional) thêm alias <code>deploy</code></span></label></li>
+        <li><label class="item"><input type="checkbox" /><span>Verify site mới + Nextcloud vẫn sống</span></label></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>I. Lệnh cứu hộ</h2>
+<pre>docker ps -a
+ss -tln
+curl -I https://web.marutek.space
+curl -I https://datvietthanh.space
+deploy cla-web
+docker logs -f cla-web
+sudo nginx -t && sudo systemctl reload nginx</pre>
+    </section>
+
+    <section>
+      <h2>J. Thuật ngữ</h2>
+      <table>
+        <thead><tr><th>Từ</th><th>Ý</th></tr></thead>
+        <tbody>
+          <tr><td>Reverse proxy</td><td>Cửa HTTPS → app nội bộ</td></tr>
+          <tr><td>Bind 127.0.0.1</td><td>Chỉ local gọi được</td></tr>
+          <tr><td>Port forward</td><td>Router map WAN→LAN</td></tr>
+          <tr><td>A record</td><td>Tên → IPv4</td></tr>
+          <tr><td>DNS only / Proxied</td><td>Thẳng IP / qua Cloudflare</td></tr>
+          <tr><td>Certbot / ACME</td><td>Xin chứng chỉ Let's Encrypt</td></tr>
+          <tr><td>sudoers NOPASSWD</td><td>Sudo không hỏi pass (giới hạn lệnh)</td></tr>
+          <tr><td>ACL</td><td>Quyền từng user ngoài owner/group</td></tr>
+          <tr><td>Smoke test</td><td>curl sau deploy xem còn sống</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>K. Self-test (không nhìn note)</h2>
+      <label class="item"><input type="checkbox" /><span>Vì sao không publish Redis ra <code>0.0.0.0</code>?</span></label>
+      <label class="item"><input type="checkbox" /><span>Vì sao subdomain <code>web</code> IP khác không làm hỏng <code>marutek.space</code>?</span></label>
+      <label class="item"><input type="checkbox" /><span>Vì sao DNS Hostinger “không hoạt động” khi NS là Cloudflare?</span></label>
+      <label class="item"><input type="checkbox" /><span>Vì sao <code>git pull</code> trong deploy phải chạy bằng user <code>deploy</code>?</span></label>
+      <label class="item"><input type="checkbox" /><span>Vẽ được: Client → Router → Nginx → cla-web container</span></label>
+    </section>
+
+    <footer>
+      Server tham chiếu: <code>222.252.2.160</code> · Folder tự học: <code>~/Project/other/super-telegram</code>
+    </footer>
+  </main>
+
+  <script>
+    const KEY = "homelab-note-list-v1";
+    const items = [...document.querySelectorAll("label.item input[type=checkbox]")];
+    const bar = document.getElementById("bar");
+    const count = document.getElementById("count");
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+        items.forEach((el, i) => {
+          el.checked = !!saved[i];
+          el.closest("label.item").classList.toggle("checked", el.checked);
+        });
+      } catch (_) {}
+      update();
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(items.map((el) => el.checked)));
+      update();
+    }
+
+    function update() {
+      const done = items.filter((el) => el.checked).length;
+      count.textContent = done + "/" + items.length;
+      bar.style.width = (items.length ? (done / items.length) * 100 : 0) + "%";
+    }
+
+    items.forEach((el) => {
+      el.addEventListener("change", () => {
+        el.closest("label.item").classList.toggle("checked", el.checked);
+        save();
+      });
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      if (!confirm("Reset toàn bộ checklist?")) return;
+      items.forEach((el) => {
+        el.checked = false;
+        el.closest("label.item").classList.remove("checked");
+      });
+      save();
+    });
+
+    load();
+  </script>
+</body>
+</html>
